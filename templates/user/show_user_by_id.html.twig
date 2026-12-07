@@ -25,7 +25,7 @@
                         <div
                             class="-mt-10 flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-blue-600 text-2xl font-semibold text-white ring-4 ring-white">
                             {% if user.icon %}
-                            <img src="{{ asset('images/' ~ user.icon) }}" alt="Photo de {{ user.firstname }}"
+                            <img src="{{ asset('uploads/images/' ~ user.icon) }}" alt="Photo de {{ user.firstname }}"
                                 class="h-full w-full object-cover">
                             {% else %}
                             {{ (user.firstname|default(' ')|first ~ user.lastname|default(' ')|first)|upper }}

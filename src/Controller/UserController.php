@@ -64,9 +64,9 @@ class UserController extends AbstractController
         $form = $this->createForm(ProfileType::class, $user);
 
         $form->handleRequest($request);
-
         if ($form->isSubmitted() && $form->isValid()) {
-            $msg = $this->userService->edituser($user);
+            $file=$form->get('icon')->getData();
+            $msg = $this->userService->edituser($user, $file);
             $this->addFlash($msg["type"], $msg["message"]);
 
             return $this->redirectToRoute('app_users');

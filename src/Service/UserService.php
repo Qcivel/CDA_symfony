@@ -32,14 +32,28 @@ class UserService
         return $this->userRepository->find($id);
     }
 
-    public function editUser(User $user): array
+    public function editUser(User $user,?UploadedFile $file = null): array
     {
+        
         $existingUser = $this->userRepository->findOneBy(["email" => $user->getEmail()]);
         // Vérifier si l'utilisateur rentre un email différent
         if ($existingUser && $existingUser->getId() !== $user->getId()) {
-            
+
             return ["type" => "danger", "message" => "Le compte " . $user->getEmail() . " existe déja"];
         }
+
+        //Récupération du fichier
+        if ($file) {
+            try {
+                //Appel du service
+                $newFilename = $this->upload->upload($file);
+                //Set du nom du fichier renommé
+                $user->setIcon($newFilename);
+            } catch (FileException $e) {
+                return ["type" => "warning", "message" => $e->getMessage()];
+            }
+        }
+        
         $this->em->flush();
         return ["type" => "success", "message" => "Le compte " . $user->getEmail() . " a été modifié"];
     }
