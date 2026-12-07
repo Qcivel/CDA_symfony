@@ -58,7 +58,7 @@ class UserController extends AbstractController
         $user = $this->userService->getUserById($id);
 
         if (!$user) {
-            throw $this->createNotFoundException('Le livre n\'existe pas');
+            throw $this->createNotFoundException(' l\'utilisateur n\'existe pas');
         }
 
         $form = $this->createForm(ProfileType::class, $user);
@@ -67,7 +67,7 @@ class UserController extends AbstractController
 
         if ($form->isSubmitted() && $form->isValid()) {
             $msg = $this->userService->edituser($user);
-            $this->addFlash('notice', $msg);
+            $this->addFlash($msg["type"], $msg["message"]);
 
             return $this->redirectToRoute('app_users');
         }

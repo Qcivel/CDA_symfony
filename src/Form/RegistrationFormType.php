@@ -37,6 +37,7 @@ class RegistrationFormType extends AbstractType
                 // Ce champ n'est pas enregistré tel quel dans l'entité User :
                 // le mot de passe est hashé dans le contrôleur
                 'mapped' => false,
+                'hash_property_path' => 'password',
                 'label' => 'Mot de passe :',
                 'attr' => [
                     'class' => 'input',
@@ -55,14 +56,16 @@ class RegistrationFormType extends AbstractType
                 ],
             ])
             ->add('icon', FileType::class, [
-                'label'=> 'Importer une image de profil au format png',
-                'constraints' =>[
+                'label' => 'Image de profil (PNG/JPG file)',
+                'mapped' => false,
+                'required' => false,
+                'constraints' => [
                     new Assert\File(
                         maxSize: '1024k',
-                        extensions: ['png'],
-                        extensionsMessage: 'Veuillez choisir un fichier .png',
+                        extensions: ['png', 'jpg', 'jpeg'],
+                        extensionsMessage: 'Please upload a valid image',
                     )
-                ]
+                ],
             ])
             ->add('agreeTerms', CheckboxType::class, [
                 'mapped' => false,

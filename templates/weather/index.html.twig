@@ -1,0 +1,13 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Hello ExempleController!{% endblock %}
+
+{% block body %}
+<h1>Méteo</h1>
+
+<p>Nom : {{ weather.name }}</p>
+<p>Température : {{ weather.main.temp }} °C</p>
+<p>Temp : {{ weather.weather[0].description}} </p>
+<img src="https://openweathermap.org/img/wn/{{ weather.weather[0].icon }}@2x.png"  alt="Météo {{ weather.weather[0].description }}">
+
+{% endblock %}
