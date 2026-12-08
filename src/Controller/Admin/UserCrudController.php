@@ -14,10 +14,22 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\ImageField;
 use Symfony\Component\Form\Extension\Core\Type\RepeatedType;
 use Symfony\Component\Form\Extension\Core\Type\PasswordType;
 use EasyCorp\Bundle\EasyAdminBundle\Field\AssociationField;
+use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminRoute;
+use Symfony\Bridge\Doctrine\Attribute\MapEntity;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
+use App\Form\ChangePasswordType;
+use App\Service\UserService;
 use Override;
+
 
 class UserCrudController extends AbstractCrudController
 {
+    public function __construct(
+        private readonly UserService $userService
+    )
+    {}
     public static function getEntityFqcn(): string
     {
         return User::class;
@@ -66,7 +78,13 @@ class UserCrudController extends AbstractCrudController
     #[Override]
     public function configureActions(Actions $actions): Actions
     {
+        $changePassword = Action::new('changePassword', 'Modifier le mot de passe', 'fa fa-key')
+            // associer l'action à la méthode changePassword()
+            ->linkToCrudAction('changePassword');
         return $actions
+            // ajouter l'action sur Crud::PAGE_INDEX.
+            ->add(Crud::PAGE_INDEX, $changePassword)
+            ->setPermission('changePassword', 'ROLE_ADMIN')
             //Nom des boutons page liste
             ->update(Crud::PAGE_INDEX, Action::NEW, function (Action $action) {
                 return $action->setIcon('fa-solid fa-plus')->setLabel('Ajouter');
@@ -81,13 +99,40 @@ class UserCrudController extends AbstractCrudController
             ->update(Crud::PAGE_EDIT, Action::SAVE_AND_RETURN, function (Action $action) {
                 return $action->setLabel('Sauvegarder');
             })
-            ->remove(Crud::PAGE_EDIT,Action::SAVE_AND_CONTINUE)
+            ->remove(Crud::PAGE_EDIT, Action::SAVE_AND_CONTINUE)
             //nom des boutons page ajout
             ->update(Crud::PAGE_NEW, Action::SAVE_AND_RETURN, function (Action $action) {
                 return $action->setLabel('Modifier');
             })
-            ->remove(Crud::PAGE_NEW,Action::SAVE_AND_ADD_ANOTHER)
+            ->remove(Crud::PAGE_NEW, Action::SAVE_AND_ADD_ANOTHER)
         ;
     }
-    
+
+    #[AdminRoute(
+        path: '/{id}/change-password',
+        name: 'change_password',
+        options: ['methods' => ['GET', 'POST']]
+    )]
+    #[IsGranted('ROLE_ADMIN')]
+    public function changePassword(
+        #[MapEntity(id: 'id')] User $user,
+        Request $request
+    ): Response {
+
+        $form = $this->createForm(ChangePasswordType::class);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $plainPassword = $form->get('plainPassword')->getData();
+            $this->userService->changePassword($user, $plainPassword);
+            $this->addFlash('success','Le mot de passe a été modifié' );
+
+            return $this->redirectToRoute('admin_user_index');
+        }
+        
+        return $this->render('admin/user/change_password.html.twig', [
+            'user' => $user,
+            'form' => $form
+        ]);
+    }
 }

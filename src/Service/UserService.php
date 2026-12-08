@@ -10,7 +10,7 @@ use Symfony\Component\Validator\Validator\ValidatorInterface;
 use App\Service\UploadFileService;
 use Doctrine\ORM\Exception\ORMException;
 use Symfony\Component\HttpFoundation\File\Exception\FileException;
-
+use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 class UserService
 {
@@ -18,7 +18,8 @@ class UserService
         private readonly EntityManagerInterface $em,
         private readonly UserRepository $userRepository,
         private readonly ValidatorInterface $validator,
-        private readonly UploadFileService $upload
+        private readonly UploadFileService $upload,
+        private readonly UserPasswordHasherInterface $passwordHasher
     ) {}
 
     public function getUsers(): array
@@ -32,9 +33,9 @@ class UserService
         return $this->userRepository->find($id);
     }
 
-    public function editUser(User $user,?UploadedFile $file = null): array
+    public function editUser(User $user, ?UploadedFile $file = null): array
     {
-        
+
         $existingUser = $this->userRepository->findOneBy(["email" => $user->getEmail()]);
         // Vérifier si l'utilisateur rentre un email différent
         if ($existingUser && $existingUser->getId() !== $user->getId()) {
@@ -53,7 +54,7 @@ class UserService
                 return ["type" => "warning", "message" => $e->getMessage()];
             }
         }
-        
+
         $this->em->flush();
         return ["type" => "success", "message" => "Le compte " . $user->getEmail() . " a été modifié"];
     }
@@ -102,5 +103,15 @@ class UserService
         }
 
         return ["type" => "success", "message" => "Le compte " . $user->getEmail() . " a été ajouté"];
+    }
+
+    public function changePassword(User $user,string $plainPassword): void 
+    {
+        // TODO : hacher le mot de passe avec le hasher injecté.
+       $hashPassword = $this->passwordHasher->hashPassword($user, $plainPassword);
+        // TODO : affecter le hash à l'entité User.
+        $user->setPassword($hashPassword);
+        // TODO : enregistrer la modification avec Doctrine.
+        $this->em->flush();
     }
 }
