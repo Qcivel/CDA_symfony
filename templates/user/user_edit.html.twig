@@ -1,16 +1,83 @@
 {% extends 'base.html.twig' %}
-{% block title %}Modifier son profile{% endblock %}
-{% block body %}
-<h1>Modifier le prénom</h1>
-{{ form_start(form) }}
-{{ form_label(form.firstname) }}
-<div>{{ form_widget(form.firstname) }}</div>
-{{ form_errors(form.firstname) }}
-{{ form_label(form.lastname) }}
-<div>{{ form_widget(form.lastname) }}</div>
-{{ form_errors(form.lastname) }}
 
-{{ form_rest(form) }}
-{{ form_end(form) }}
-<twig:Toast/>
+{% block title %}Modifier le profil{% endblock %}
+
+{% block body %}
+{# L'utilisateur lié au formulaire (celui passé à createForm dans le contrôleur) #}
+{% set user = form.vars.data %}
+
+<section class="mx-auto max-w-2xl px-4 py-10">
+
+    <a href="{{ path('app_user_id', {id: user.id}) }}" class="link link-hover text-sm text-base-content/70">
+        ← Retour au profil
+    </a>
+
+    <h1 class="mt-4 text-3xl font-bold">Modifier le profil</h1>
+    <p class="mt-1 text-base-content/70">Mets à jour tes informations puis enregistre.</p>
+
+    <div class="mt-4">
+        <twig:Toast />
+    </div>
+
+    <div class="card mt-6 border border-base-300 bg-base-100 shadow-sm">
+        <div class="card-body">
+
+            {{ form_start(form, {attr: {class: 'flex flex-col gap-5'}}) }}
+
+            {# Photo de profil : aperçu + choix du fichier #}
+            <div class="flex flex-col items-center gap-4 sm:flex-row">
+                <img id="avatar-preview" src="{{ asset('uploads/images/' ~ (user.icon ?: 'profil.png')) }}"
+                    alt="Photo de profil" class="h-24 w-24 shrink-0 rounded-full object-cover ring-4 ring-base-200">
+
+                {{ form_row(form.icon, {
+                label: 'Photo de profil',
+                row_attr: {class: 'flex w-full flex-col gap-1'},
+                label_attr: {class: 'font-medium'},
+                help: 'PNG ou JPG, 1 Mo maximum.',
+                help_attr: {class: 'text-sm text-base-content/60'},
+                attr: {
+                class: 'file-input w-full',
+                accept: 'image/png, image/jpeg',
+                onchange: "if (this.files[0]) document.getElementById('avatar-preview').src =
+                URL.createObjectURL(this.files[0])"
+                }
+                }) }}
+            </div>
+
+            {# Prénom + nom côte à côte (l'un sous l'autre sur mobile) #}
+            <div class="grid gap-5 sm:grid-cols-2">
+                {{ form_row(form.firstname, {
+                label: 'Prénom',
+                row_attr: {class: 'flex flex-col gap-1'},
+                label_attr: {class: 'font-medium'},
+                attr: {class: 'input w-full'}
+                }) }}
+
+                {{ form_row(form.lastname, {
+                label: 'Nom',
+                row_attr: {class: 'flex flex-col gap-1'},
+                label_attr: {class: 'font-medium'},
+                attr: {class: 'input w-full'}
+                }) }}
+            </div>
+
+            {# Email #}
+            {{ form_row(form.email, {
+            label: 'Adresse email',
+            row_attr: {class: 'flex flex-col gap-1'},
+            label_attr: {class: 'font-medium'},
+            attr: {class: 'input w-full', placeholder: 'exemple@domaine.fr'}
+            }) }}
+
+            {# Boutons #}
+            <div class="flex justify-end gap-2 border-t border-base-300 pt-5">
+                <a href="{{ path('app_user_id', {id: user.id}) }}" class="btn btn-ghost">Annuler</a>
+                {{ form_widget(form.edit, {label: 'Enregistrer', attr: {class: 'btn btn-primary'}}) }}
+            </div>
+
+            {{ form_end(form) }}
+
+        </div>
+    </div>
+</section>
 {% endblock %}
