@@ -37,7 +37,7 @@ class StatisticsService
             return [
                 'id' => $row[0]->getId(),
                 'title' => (string) $row[0]->getTitle(),
-                'total' => (int) $row['total_reservation']
+                'total' => (int) $row['top_reservation']
             ];
         },$topReservedBooks);
 
