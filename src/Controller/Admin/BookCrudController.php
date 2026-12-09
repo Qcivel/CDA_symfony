@@ -15,6 +15,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\DateTimeField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\ImageField;
 use Override;
 
+
 class BookCrudController extends AbstractCrudController
 {
     public static function getEntityFqcn(): string
@@ -31,7 +32,8 @@ class BookCrudController extends AbstractCrudController
             TextField::new('author'),
             DateTimeField::new('publishAt')->renderAsNativeWidget(true),
             ImageField::new('cover')->setBasePath('uploads/images/')->setUploadDir('public/uploads/images/'),
-            AssociationField::new('categories')
+            AssociationField::new('categories'),
+            AssociationField::new('user')
         ];
     }
     #[Override]

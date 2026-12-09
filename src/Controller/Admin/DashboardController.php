@@ -10,22 +10,22 @@ use EasyCorp\Bundle\EasyAdminBundle\Config\MenuItem;
 use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractDashboardController;
 use EasyCorp\Bundle\EasyAdminBundle\Router\AdminUrlGenerator;
 use Symfony\Component\HttpFoundation\Response;
-
+use App\Service\StatisticsService;
 #[AdminDashboard(routePath: '/admin', routeName: 'admin')]
 class DashboardController extends AbstractDashboardController
 {
 
     public function __construct(
-        private AdminUrlGenerator $adminUrlGenerator
-    )
-    {}
+        private readonly StatisticsService $statistics
+    ) {}
+
     public function index(): Response
     {
-        $url =$this->adminUrlGenerator
-        ->setController(CategoryCrudController::class)
-        ->generateUrl();
-        return $this->redirect($url);
-
+        $dashboardStats = $this->statistics->getDashboardStats();
+        
+        return $this->render('admin/dashboard.html.twig', [
+            'stats' => $dashboardStats,
+        ]);
     }
 
     public function configureDashboard(): Dashboard
