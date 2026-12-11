@@ -32,7 +32,6 @@ class EmailService
                 'userEmail' => $user->getEmail()
             ]);
         try {
-
             $this->mailer->send($email);
             return ["type" => "success", "message" => "L'email' " . $user->getEmail() . " a été envoyé"];
         } catch (TransportExceptionInterface $t) {
@@ -40,4 +39,24 @@ class EmailService
             return ["type" => "warning", "message" => "L'email' " . $user->getEmail() . " n'a pas été envoyé"];
         }
     }
+
+    public function sendResetPasswordEmail(User $user, string $resetUrl): void
+{
+    $email = new TemplatedEmail()
+        ->from('webapp@adrar.local')
+        // TODO : destinataire = adresse du User
+        ->to($user->getEmail())
+        ->subject('Réinitialisation de votre mot de passe')
+        // TODO : sélectionner emails/reset_password.html.twig
+        ->htmlTemplate('email/reset_password.html.twig')
+        ->context([
+            'expediteur' => 'webapp@adrar.local',
+            'destinataire' => $user->getEmail(),
+            'resetUrl' => $resetUrl,
+        ]);
+        
+        //dd($email);
+        // TODO : transmettre le TemplatedEmail au MailerInterface injecté.
+        $this->mailer->send($email);
+}
 }
